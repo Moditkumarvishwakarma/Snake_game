@@ -1,0 +1,50 @@
+# Python cache
+
+**pycache**/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+
+venv/
+env/
+ENV/
+
+# IDE / Editor files
+
+.vscode/
+.idea/
+
+# OS files
+
+.DS_Store
+Thumbs.db
+
+# Logs
+
+*.log
+
+# Temporary files
+
+*.tmp
+
+# Build / Distribution
+
+build/
+dist/
+*.egg-info/
+
+# Jupyter Notebook checkpoints
+
+.ipynb_checkpoints/
+
+# Optional: Ignore game assets (uncomment if not uploading assets)
+
+# *.jpg
+
+# *.png
+
+# *.mp3
+
+# *.wav
