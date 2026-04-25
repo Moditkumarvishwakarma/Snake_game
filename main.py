@@ -8,8 +8,13 @@ size=40
 
 class Apple:
     def __init__(self, parent_screen):
+        #stores screen refrences
         self.parent_screen = parent_screen
+        
+        #load apple image
         self.image = pygame.image.load("apple.jpg").convert()
+        
+        #initial position
         self.x = size*3
         self.y = size*3
 
@@ -17,32 +22,45 @@ class Apple:
 
 
     def draw(self):
+
+        #draw apple on screen
         self.parent_screen.blit(self.image, (self.x, self.y))
         pygame.display.flip()
     
     def move(self):
+        #move apple to random position
         self.x=random.randint(1,24)*size
         self.y=random.randint(1,19)*size
 
 
 class Snake:
     def __init__(self, parent_screen,length):
+        
+        #store screen
         self.parent_screen = parent_screen
+
+        #load snake block image
         self.block = pygame.image.load("block.jpg").convert()
         
+        #initial length
         self.length = 1
+
+        #store snake body position
         self.x = [size]*length
         self.y = [size]*length
-
+        
+        #initial direction
         self.direction = 'down'
     
 
        
     def increase_length(self):
+        #increase snake length by 1 when it eats an apple
         self.length += 1
         self.x.append(-1)
         self.y.append(-1)
-
+    
+    # Methods to change the direction of the snake
     def move_up(self):
         self.direction = 'up'
 
@@ -57,8 +75,7 @@ class Snake:
       
 
     def draw(self):
-
-
+        #draw snake blocks on screen
         for i in range(self.length):
             self.parent_screen.blit(self.block, (self.x[i], self.y[i]))
        
@@ -67,11 +84,13 @@ class Snake:
   
 
     def walk(self):
+        #move snake body 
 
         for i in range(self.length-1, 0, -1):
             self.x[i] = self.x[i-1]
             self.y[i] = self.y[i-1]
-
+        
+        #move head based on direction 
         if self.direction == 'up':
             self.y[0] -= size
         elif self.direction == 'down':
@@ -80,37 +99,52 @@ class Snake:
             self.x[0] -= size
         elif self.direction == 'right':
             self.x[0] += size
-
+        
+        #redraw snake after moving
         self.draw()
 
 
 
 class Game:
     def __init__(self):
+        
+        #initialize pygame and set up the game window
         pygame.init()
         pygame.display.set_caption("Snake And Apple Game")
-
+        
+        #initialize sound
         pygame.mixer.init()
         self.play_background_music()
-      
+        
+        #create game window
         self.surface = pygame.display.set_mode((1000, 800))
+
+        #create snake and apple objects
         self.snake = Snake(self.surface,6)
         self.snake.draw()
+
         self.apple = Apple(self.surface)
         self.apple.draw()
-
+        
+        #game speed
         self.speed = 0.2 
 
     def play_sound(self, sound):
+        
+        #play sound effect
         sound = pygame.mixer.Sound(sound)
         pygame.mixer.Sound.play(sound)
 
     def play_background_music(self):
+        
+        #play background music in loop
         pygame.mixer.music.load("background.mp3")
         pygame.mixer.music.play(-1, 0)
 
     
     def reset(self):
+
+        #reset game after game over
         self.snake = Snake(self.surface,1)
         self.apple = Apple(self.surface)
         self.speed = 0.2 
@@ -118,12 +152,16 @@ class Game:
     
 
     def render_background(self):
+
+        #draw background image
         bg=pygame.image.load("back.jpg").convert()
         self.surface.blit(bg, (0, 0))
       
 
 
     def is_collision(self, x1, y1, x2, y2):
+
+        #check collision between two objects
         if x1 >= x2 and x1 < x2 + size:
             if y1 >= y2 and y1 < y2 + size:
                 return True
@@ -131,13 +169,15 @@ class Game:
     
     
     def play(self):
-        self.render_background()
-        self.snake.walk()
-        self.apple.draw()
-        self.display_score()
+        
+        # main game logic
+        self.render_background()#draw background
+        self.snake.walk()#move snake
+        self.apple.draw()#draw apple
+        self.display_score()#show score
         pygame.display.flip()
 
-        #snake colidion with apple
+        #collision: snake eats apple
         if self.is_collision(self.snake.x[0], self.snake.y[0], self.apple.x, self.apple.y):
             self.play_sound("eat.wav")
             self.snake.increase_length()
@@ -162,11 +202,15 @@ class Game:
             raise "Game Over"
         
     def display_score(self):
+
+        #show score on screen
         font = pygame.font.SysFont('verdana', 30, bold=True)
         score = font.render(f"Score: {self.snake.length-1}", True, (200, 200, 200))
         self.surface.blit(score, (750, 10))
 
     def show_game_over(self):
+
+        #show game over screen
         self.render_background()
         font = pygame.font.SysFont('verdana', 25, bold=True)
         line1 = font.render(f"Game Over! Your Score: {self.snake.length-1}", True, (200, 200, 200))
@@ -178,7 +222,8 @@ class Game:
         pygame.display.flip()
 
 
-    def run(self):   
+    def run(self):
+        #main game loop 
         running = True
         pause=False
 
@@ -188,9 +233,12 @@ class Game:
                     if event.key == K_ESCAPE:
                         running = False
                     
+                    #restart game
                     if event.key == K_RETURN:
                         pygame.mixer.music.unpause()
                         pause = False
+
+                    #control snake movement
                     if not pause:    
                         if event.key == K_UP:
                             self.snake.move_up()
@@ -213,6 +261,8 @@ class Game:
                 if not pause:
                    self.play()
             except Exception as e:
+                 
+                 #game over handling
                 self.show_game_over()
 
                 pause=True
